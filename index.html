@@ -19,9 +19,22 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400..700&display=swap">
   <link rel="stylesheet" href="css/style.css">
   <script src="javascript/flight.js" defer></script>
+  <script src="javascript/media.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#specifications">Skip to all specifications</a>
+
+  <video class="film" id="film" muted loop playsinline preload="auto" poster="media/film.jpg" aria-hidden="true">
+    <source src="media/film.webm" type="video/webm">
+    <source src="media/film.mp4" type="video/mp4">
+  </video>
+
+  <dialog class="intro" id="intro" aria-labelledby="intro-title">
+    <p class="intro__title" id="intro-title">Queen of the Skies</p>
+    <p>by Mohamed Emara</p>
+    <p class="intro__hear">Click anywhere to hear a 747 take off.</p>
+    <form method="dialog"><button type="submit">Skip intro</button></form>
+  </dialog>
 
   <!-- The scene stays in place behind the page. flight.js moves it as you scroll. -->
   <div class="scene" id="scene" aria-hidden="true">
@@ -87,6 +100,8 @@
     <span><b id="altitude">0</b> m</span>
     <span><b id="speed">0</b> km/h</span>
   </p>
+
+  <button class="media" id="media" type="button">Pause film and sound</button>
 
   <main>
     <div class="flight" id="flight">
@@ -184,6 +199,7 @@
   <footer>
     <p class="credit">Designed and developed by Mohamed Emara.</p>
     <p>Figures come from <a href="https://en.wikipedia.org/wiki/Boeing_747-400">Wikipedia</a> and <a href="http://www.airlines-inform.com/commercial-aircraft/boeing-747-400.html">Airlines Inform</a>, and vary with engines and cabin layout. The altitude and speed shown while you scroll illustrate a typical flight.</p>
+    <p>Film: <a href="https://commons.wikimedia.org/wiki/File:British_Airways_Boeing_747-436_G-CIVT_BA284_Early_morning_sun_on_RB211s_2013-03-20.ogv">Early morning sun on RB211s</a>, a 747-400 filmed by Reedy, shortened into a loop and shared under the same licence, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Sound: <a href="https://commons.wikimedia.org/wiki/File:Cargolux_747_taking_off_-_Paine_Field_USA_5-19-2012.ogv">a 747 taking off</a>, recorded by John Veit, CC0.</p>
     <p>An independent fan project, not connected to Boeing. The drawing and its livery are original.</p>
   </footer>
 </body>

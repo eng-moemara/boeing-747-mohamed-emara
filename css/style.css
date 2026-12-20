@@ -19,6 +19,35 @@ a { color: inherit; text-underline-offset: .2em; }
 .skip { position: fixed; z-index: 5; top: .75rem; left: 1rem; padding: .6rem 1rem; background: #fff; color: var(--navy); border-radius: 8px; transform: translateY(-200%); }
 .skip:focus { transform: none; }
 
+/* Film: seen during the opening and behind the specification sheet, when the drawn scene fades away */
+.film { position: fixed; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: 50% 68%; }
+.scene { transition: opacity .9s; }
+.opening .scene, .landed .scene, .opening .instruments { opacity: 0; }
+.opening main { visibility: hidden; }
+
+.intro {
+  width: min(100% - 2rem, 34rem);
+  padding: 2rem;
+  color: var(--ink);
+  text-align: center;
+  background: #0c1f3da8;
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid #ffffff4d;
+  border-radius: 26px;
+  opacity: 0;
+  transition: opacity .8s, display .8s allow-discrete, overlay .8s allow-discrete;
+}
+.intro[open] { opacity: 1; }
+.intro::backdrop { background: #0000; }
+.intro__title { font-size: clamp(2.2rem, 7vw, 3.600rem); font-weight: 600; line-height: 1; letter-spacing: -.03em; }
+.intro__hear { margin-top: 1.5rem; }
+.has-sound .intro__hear { visibility: hidden; }
+.intro button, .media { min-height: 2.75rem; padding: 0 1.1rem; font: inherit; color: var(--ink); background: #0c1f3db3; border: 1px solid #ffffff66; border-radius: 99px; cursor: pointer; }
+.intro button { margin-top: .75rem; }
+.media { position: fixed; z-index: 3; right: 1rem; bottom: 1rem; font-size: 1rem; }
+.media:hover, .intro button:hover { background: var(--navy); border-color: #fff; }
+
 /* Scene */
 .scene {
   position: fixed;
@@ -119,16 +148,25 @@ a { color: inherit; text-underline-offset: .2em; }
 .card dd { font-size: 1.700rem; font-weight: 600; line-height: 1.15; }
 
 /* Full specification sheet */
-.sheet { padding: clamp(4rem, 9vw, 7rem) var(--edge); background: #f4f8fc; color: var(--navy); }
+.sheet {
+  width: min(72rem, 100% - 2 * var(--edge));
+  margin: 30svh auto;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  background: #0c1f3dcc;
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid #ffffff33;
+  border-radius: 28px;
+}
 .sheet h2 { font-size: clamp(2.2rem, 5.500vw, 4.500rem); }
-.sheet table { width: 100%; max-width: 64rem; margin-top: 2rem; border-collapse: collapse; }
-.sheet caption { padding-bottom: .9rem; text-align: left; color: #42546e; }
-.sheet tr { border-top: 1px solid #c4d1e0; }
+.sheet table { width: 100%; margin-top: 2rem; border-collapse: collapse; }
+.sheet caption { padding-bottom: .9rem; text-align: left; color: var(--soft); }
+.sheet tr { border-top: 1px solid #ffffff33; }
 .sheet th, .sheet td { padding: .7rem 0; text-align: left; vertical-align: top; }
 .sheet th { padding-right: 1.5rem; font-weight: 400; }
 .sheet td { font-weight: 600; width: 48%; }
 
-footer { display: grid; gap: .9rem; padding: 3rem var(--edge) 4rem; background: var(--navy); color: var(--soft); font-size: 1rem; }
+footer { position: relative; display: grid; gap: .9rem; padding: 3rem var(--edge) 6rem; background: var(--navy); color: var(--soft); font-size: 1rem; }
 footer p { max-width: 46rem; }
 footer .credit { color: #fff; font-size: 1.25rem; font-weight: 600; }
 
