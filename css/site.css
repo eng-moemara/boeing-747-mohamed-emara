@@ -1,0 +1,69 @@
+/* What only this page has: the contrail band, boarding-pass cards, the specification sheet and the opening. */
+
+.paint { background: linear-gradient(#9fbfe0, #c3d8ec 55%, var(--ground)); }
+.paint h2 { font-size: clamp(2.2rem, 4vw, 3.8rem); }
+@media (min-width: 761px) { .at-engine { top: 13svh; height: 45svh; } }
+.at-nozzle { left: 14%; top: 14svh; width: 1px; height: 42svh; }
+.at-ribbon { height: 98svh; }
+
+.cars__film { background: #a9c3de; }
+.cars__film video { filter: none; mix-blend-mode: normal; opacity: 1; object-position: 50% 70%; }
+.at-car { left: 33%; top: 60%; height: min(15.5vw, 32svh); }
+.cars__text h3 { margin-top: 1.4rem; }
+.cars__text > p { margin-top: .6rem; min-height: 7.4em; max-width: 28rem; }
+.chapters { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: 1rem; }
+.chapters button { min-height: 2.75rem; padding: 0 1.1rem; background: none; border: 1px solid var(--ink); border-radius: 99px; }
+.chapters button:hover { background: var(--floor); }
+.chapters button[aria-current] { background: var(--ink); color: var(--floor); }
+
+/* Cards as boarding passes: a navy header and a punched tear line */
+.cards li {
+  aspect-ratio: 5 / 6;
+  padding: 0 1rem 1rem;
+  background: radial-gradient(circle at 0 66%, #0000 .55rem, #0000 .56rem) , var(--floor);
+  -webkit-mask: radial-gradient(circle .55rem at 0 67%, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle .55rem at 100% 67%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+  mask: radial-gradient(circle .55rem at 0 67%, #0000 98%, #000) 0 0 / 51% 100% no-repeat, radial-gradient(circle .55rem at 100% 67%, #0000 98%, #000) 100% 0 / 51% 100% no-repeat;
+}
+.cards li::before { content: ""; position: absolute; left: .8rem; right: .8rem; top: 67%; border-top: 2px dotted var(--line); }
+.cards span { margin: 0 -1rem; padding: .7rem 1rem; background: var(--paint); color: #fff; }
+.cards b { margin-top: .9rem; }
+.cards small { font-size: 1rem; line-height: 1.25; }
+
+.sheet { padding: clamp(5rem, 11vw, 10rem) var(--edge); background: var(--floor); }
+.sheet table { width: 100%; margin-top: clamp(2rem, 4vw, 4rem); border-collapse: collapse; }
+.sheet caption { padding-bottom: 1rem; text-align: left; color: var(--muted); }
+.sheet tbody { columns: auto; }
+.sheet tr { border-top: 1px solid var(--line); }
+.sheet th, .sheet td { padding: .85rem 0; text-align: left; vertical-align: baseline; font-weight: 400; }
+.sheet th { padding-right: 1.5rem; }
+.sheet td { width: 52%; font: 650 clamp(1.2rem, 1.9vw, 1.7rem) / 1.2 var(--display); }
+
+.intro {
+  width: min(100% - 2rem, 38rem);
+  padding: 2.4rem 2rem 2rem;
+  color: var(--ink);
+  text-align: center;
+  background: color-mix(in oklab, var(--floor) 72%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  border: 1px solid #ffffffb3;
+  border-radius: 28px;
+  opacity: 0;
+  transition: opacity .8s, display .8s allow-discrete, overlay .8s allow-discrete;
+}
+.intro[open] { opacity: 1; }
+.intro::backdrop { background: #d5e0ec66; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.intro__title { font: 760 clamp(3rem, 9vw, 5.2rem) / .88 var(--display); font-stretch: 72%; letter-spacing: -.025em; text-transform: uppercase; }
+.intro__title + p { margin-top: .9rem; }
+.intro__hear { margin-top: 1.4rem; }
+.has-sound .intro__hear { visibility: hidden; }
+.intro .button { margin-top: 1rem; }
+
+@media (max-width: 760px) {
+  .paint .note { top: 5svh; }
+  .at-nozzle { left: 17%; top: 38svh; height: 22svh; }
+  .at-car { left: 50%; top: 54svh; height: 24vw; }
+  .cars__text > p { min-height: 0; }
+  .sheet td { width: 46%; }
+}
+@media (max-width: 760px) { .sheet .shout { font-size: min(12.2vw, 11svh); } .cards li { aspect-ratio: 5 / 7; } .cards small { font-size: .875rem; } .cards span { font-size: .95rem; } }

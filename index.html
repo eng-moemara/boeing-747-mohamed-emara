@@ -3,171 +3,109 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Queen of the Skies: the Boeing 747-400 and her specifications</title>
-  <meta name="description" content="Follow one flight in a Boeing 747-400, from runway to landing, and meet her specifications on the way.">
+  <title>Boeing 747 by Mohamed Emara</title>
+  <meta name="description" content="Open a jet engine, follow the fuel into the wing and meet the Boeing 747-400, the Queen of the Skies, in 3D.">
   <meta name="author" content="Mohamed Emara">
-  <meta name="theme-color" content="#12305c">
+  <meta name="theme-color" content="#d5e0ec">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Queen of the Skies: the Boeing 747-400 and her specifications">
-  <meta property="og:description" content="Follow one flight, from runway to landing, and meet her specifications on the way.">
-  <meta property="og:url" content="https://eng-moemara.github.io/queen-of-the-skies/">
-  <meta property="og:image" content="https://eng-moemara.github.io/queen-of-the-skies/docs/preview.jpg">
+  <meta property="og:title" content="Boeing 747 by Mohamed Emara">
+  <meta property="og:description" content="Open a jet engine, follow the fuel into the wing and meet the Queen of the Skies in 3D.">
+  <meta property="og:url" content="https://eng-moemara.github.io/boeing-747-mohamed-emara/">
+  <meta property="og:image" content="https://eng-moemara.github.io/boeing-747-mohamed-emara/docs/preview.jpg">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312305c'/%3E%3Cpath d='M7 25 17 6h8l-5 19z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23123a78'/%3E%3Cpath d='M7 25 17 6h8l-5 19z' fill='%23fff'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400..700&display=swap">
-  <link rel="stylesheet" href="css/style.css">
-  <script src="javascript/flight.js" defer></script>
-  <script src="javascript/media.js" defer></script>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400..700&family=Noto+Serif+Display:wdth,wght@62.5..100,500..900&display=swap">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/pour.css">
+  <link rel="stylesheet" href="css/site.css">
+  <script type="module" src="javascript/main.js"></script>
 </head>
 <body>
   <a class="skip" href="#specifications">Skip to all specifications</a>
-
-  <video class="film" id="film" muted loop playsinline preload="auto" poster="media/film.jpg" aria-hidden="true">
-    <source src="media/film.webm" type="video/webm">
-    <source src="media/film.mp4" type="video/mp4">
-  </video>
 
   <dialog class="intro" id="intro" aria-labelledby="intro-title">
     <p class="intro__title" id="intro-title">Queen of the Skies</p>
     <p>by Mohamed Emara</p>
     <p class="intro__hear">Click anywhere to hear a 747 take off.</p>
-    <form method="dialog"><button type="submit">Skip intro</button></form>
+    <form method="dialog"><button class="button" type="submit">Skip intro</button></form>
   </dialog>
 
-  <!-- The scene stays in place behind the page. flight.js moves it as you scroll. -->
-  <div class="scene" id="scene" aria-hidden="true">
-    <div class="clouds"></div>
-    <div class="deck"></div>
-    <div class="ground"></div>
-    <svg class="plane" viewBox="-20 -215 760 240">
-      <defs>
-        <linearGradient id="skin" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#eef3f8"/><stop offset=".72" stop-color="#b9c7d8"/><stop offset="1" stop-color="#6f8199"/>
-        </linearGradient>
-        <linearGradient id="fin" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0" stop-color="#2f6fc4"/><stop offset="1" stop-color="#0f2f66"/>
-        </linearGradient>
-        <linearGradient id="wing" x1="0" x2="1">
-          <stop offset="0" stop-color="#73849a"/><stop offset="1" stop-color="#dfe7ef"/>
-        </linearGradient>
-        <linearGradient id="nacelle" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#c3cfdc"/><stop offset="1" stop-color="#56677e"/>
-        </linearGradient>
-        <clipPath id="body"><path d="M0-64C1-70 4-72 8-74L40-93C48-101 56-105 68-106L190-106C222-105 240-99 277-94L576-95C620-95 655-92 686-90C688-87 688-85 684-83L528-54C480-42 440-32 404-30C330-25 230-26 170-28C120-29 80-35 45-43C20-49 2-56 0-64Z"/></clipPath>
-        <g id="engine">
-          <path d="M0-27Q2-30 7-30L38-28Q50-25 56-20L72-15 56-9Q48-3 36-1L8 0Q2 0 0-3Z" fill="url(#nacelle)"/>
-          <path d="M0-27Q2-30 7-30L9-30Q5-15 10 0L8 0Q2 0 0-3Z" fill="#16243a"/>
-          <path d="M52-22L72-15 52-7Q55-15 52-22Z" fill="#3a4656"/>
-        </g>
-        <pattern id="windows" width="5" height="12" patternUnits="userSpaceOnUse"><rect x="1.2" y="4.2" width="2.3" height="3.6" rx="1" fill="#1b2c46"/></pattern>
-      </defs>
-      <!-- Drawn nose-left in tenths of a metre, then mirrored so she flies to the right. -->
-      <g transform="translate(720 0) scale(-1 1)">
-        <g id="gear" fill="none" stroke="#8c9aab" stroke-width="3.4">
-          <path d="M78-36V-6M316-32L316-8M346-32V-8"/>
-          <g fill="#11161d" stroke="#aab5c2" stroke-width="1.8">
-            <circle cx="78" cy="-5.4" r="5"/><circle cx="309" cy="-6.2" r="5.6"/><circle cx="323" cy="-6.2" r="5.6"/><circle cx="339" cy="-6.2" r="5.6"/><circle cx="353" cy="-6.2" r="5.6"/>
-          </g>
-        </g>
-        <path d="M505-94C525-96 530-102 540-111L648-190Q651-194 656-194L707-194 664-91Z" fill="url(#fin)"/>
-        <path d="M604-158L648-190Q651-194 656-194L669-194 596-112 560-112Z" fill="#fff" opacity=".85"/>
-        <g clip-path="url(#body)">
-          <rect x="-5" y="-110" width="700" height="86" fill="url(#skin)"/>
-          <path d="M-5-52C120-38 380-42 520-56L700-92V-10H-5Z" fill="#123a78" opacity=".92"/>
-          <path d="M-5-54C120-40 380-44 520-58L700-94" fill="none" stroke="#e2ab3d" stroke-width="2.4"/>
-          <rect x="10" y="-72" width="488" height="12" fill="url(#windows)"/>
-          <rect x="85" y="-96" width="115" height="12" fill="url(#windows)"/>
-        </g>
-        <path d="M40-92.500L47-99 58-99 59-92.500Z" fill="#14233a"/>
-        <g fill="none" stroke="#7d8da1" stroke-width="1.1">
-          <rect x="81" y="-76" width="10" height="20" rx="2.500"/><rect x="165" y="-76" width="10" height="20" rx="2.500"/><rect x="274" y="-76" width="10" height="20" rx="2.500"/><rect x="363" y="-76" width="10" height="20" rx="2.500"/><rect x="499" y="-76" width="10" height="20" rx="2.500"/><rect x="132" y="-101" width="10" height="17" rx="2.500"/>
-        </g>
-        <path d="M536-79C552-87 600-88 655-94L680-94 650-84C620-77 570-74 536-79Z" fill="url(#wing)"/>
-        <use href="#engine" x="290" y="-22"/>
-        <path d="M172-42C190-52 240-54 300-57L408-68 432-83 449-83 434-66 396-54C360-46 250-38 195-38Z" fill="url(#wing)"/>
-        <use href="#engine" x="206" y="-15"/>
-        <path id="hump" d="M40-93C48-101 56-105 68-106L190-106C222-105 240-99 277-94" fill="none" stroke="#e2ab3d" stroke-width="5" stroke-linecap="round"/>
-      </g>
-      <g id="dimensions" fill="none" stroke="#fff" stroke-width="1.4">
-        <path d="M13 8V20M720 8V20M13 14H720M-12-194H2M-12 0H2M-5-194V0"/>
-      </g>
-    </svg>
-  </div>
+  <header class="top">
+    <a class="top__name" href="#engine">Boeing 747 <span>by Mohamed Emara</span></a>
+    <nav class="top__nav" aria-label="Sections">
+      <a href="#engine">Engine</a>
+      <a href="#fuel">Fuel</a>
+      <a href="#queen">Aircraft</a>
+      <a href="#specifications">Specifications</a>
+    </nav>
+    <button class="top__motion" type="button" id="motion-toggle">Pause motion</button>
+  </header>
 
-  <p class="instruments" aria-hidden="true">
-    <span><b id="altitude">0</b> m</span>
-    <span><b id="speed">0</b> km/h</span>
-  </p>
-
-  <button class="media" id="media" type="button">Pause film and sound</button>
+  <!-- One transparent canvas in front of the page. Models sit on the elements marked data-model. -->
+  <canvas class="stage" id="stage" aria-hidden="true"></canvas>
 
   <main>
-    <div class="flight" id="flight">
-      <section class="hero">
-        <h1>Queen of the&nbsp;Skies</h1>
-        <p>Follow one flight in a Boeing 747-400, from the runway to the landing, and meet her specifications on the way.</p>
-        <a class="button" href="#size">Start the flight</a>
-      </section>
+    <section class="opener" id="engine" aria-labelledby="page-title">
+      <div class="opener__view">
+        <h1 class="shout" id="page-title">Feed<br>the<br>Queen</h1>
+        <a class="textlink" href="#specifications">All specifications <span aria-hidden="true">→</span></a>
+        <div class="note">
+          <p class="numeral" aria-hidden="true">1</p>
+          <h2>One of four</h2>
+          <p>The cowls of a 747 engine hinge open like wings, so mechanics can reach the core. Each engine pushes with 251 to 282 kilonewtons.</p>
+          <button class="button" type="button" id="hear">Hear the take-off</button>
+        </div>
+        <div data-model="engine" class="at-engine"></div>
+        <div data-model="tank" class="at-tank"></div>
+      </div>
+    </section>
 
-      <section id="size"><div class="card">
-        <h2>She is longer than the first flight</h2>
-        <p>The Wright brothers' first powered flight covered about 37 metres. From nose to tail, this aircraft is nearly twice that.</p>
-        <dl>
-          <div><dt>Length</dt><dd>70.7 m</dd></div>
-          <div><dt>Wingspan</dt><dd>64.4 m</dd></div>
-          <div><dt>Height</dt><dd>19.4 m</dd></div>
-          <div><dt>Cabin width</dt><dd>6.13 m</dd></div>
-        </dl>
-      </div></section>
+    <section class="oil" id="fuel" aria-labelledby="fuel-title">
+      <p class="numeral" aria-hidden="true">2</p>
+      <h2 class="shout" id="fuel-title">Fill<br>the wings</h2>
+      <div class="note">
+        <p>216,840 litres of fuel fit in tanks inside the wings and the body between them. Ribs keep the fuel from rushing to one side in a turn.</p>
+      </div>
+      <div data-model="cylinder" class="at-cylinder"></div>
+      <div data-model="fan" class="at-fan"></div>
+      <div data-model="jug" class="at-jug"></div>
+    </section>
 
-      <section><div class="card">
-        <h2>Nearly 397 tonnes on 18 wheels</h2>
-        <p>Fully loaded, on a 30 °C day at sea level, she needs almost three kilometres of runway to leave the ground.</p>
-        <dl>
-          <div><dt>Maximum take-off weight</dt><dd>396,893 kg</dd></div>
-          <div><dt>Take-off distance</dt><dd>2,955 m</dd></div>
-        </dl>
-      </div></section>
+    <section class="paint" aria-labelledby="trail-title">
+      <div class="note">
+        <h2 id="trail-title">Then she draws a line</h2>
+        <p>At cruising height the water in her exhaust freezes into a white trail. You can see where she has been long after she has gone.</p>
+      </div>
+      <div data-model="nozzle" class="at-nozzle"></div>
+      <div data-model="ribbon" class="at-ribbon"></div>
+    </section>
 
-      <section><div class="card">
-        <h2>Four engines, 216,840 litres of fuel</h2>
-        <p>Airlines chose their engines from Pratt &amp; Whitney, General Electric or Rolls-Royce.</p>
-        <dl>
-          <div><dt>Thrust, each engine</dt><dd>251 to 282 kN</dd></div>
-          <div><dt>Wing area</dt><dd>541.2 m²</dd></div>
-        </dl>
-      </div></section>
+    <section class="cars" id="queen" aria-labelledby="queen-title">
+      <div class="cars__film" aria-hidden="true">
+        <video id="film" muted loop playsinline preload="auto" poster="media/film.jpg">
+          <source src="media/film.webm" type="video/webm">
+          <source src="media/film.mp4" type="video/mp4">
+        </video>
+      </div>
+      <ul class="cards" id="cards" aria-live="polite">
+        <li><span></span><b></b><small></small></li>
+        <li><span></span><b></b><small></small></li>
+        <li><span></span><b></b><small></small></li>
+      </ul>
+      <div data-model="plane" class="at-car"></div>
+      <div class="cars__text">
+        <h2 class="shout" id="queen-title">Queen<br>of the<br>skies</h2>
+        <h3 id="chapter-title"></h3>
+        <p id="chapter-text"></p>
+        <div class="chapters" id="chapters" role="group" aria-label="Choose what to see"></div>
+      </div>
+    </section>
 
-      <section><div class="card">
-        <h2>910 km/h for 13,492 kilometres</h2>
-        <p>That is enough to fly from London to Singapore without stopping, with 416 people on board.</p>
-        <dl>
-          <div><dt>Cruise speed</dt><dd>Mach 0.855</dd></div>
-          <div><dt>Maximum speed</dt><dd>Mach 0.92</dd></div>
-          <div><dt>Highest operating altitude</dt><dd>13,750 m</dd></div>
-          <div><dt>Flight crew</dt><dd>2 pilots</dd></div>
-        </dl>
-      </div></section>
-
-      <section><div class="card">
-        <h2>Her hump was made for freight</h2>
-        <p>Boeing planned the 747 to carry cargo too. Moving the cockpit to an upper deck left the nose free for a loading door, and gave her the most recognisable outline in aviation.</p>
-      </div></section>
-
-      <section><div class="card">
-        <h2>1,574 built, the last delivered in 2023</h2>
-        <p>The first 747 flew on 9 February 1969. The 747-400 followed on 29 April 1988 and became the version most airlines knew.</p>
-        <dl>
-          <div><dt>747-400s built</dt><dd>694</dd></div>
-          <div><dt>Landing distance</dt><dd>2,175 m</dd></div>
-        </dl>
-      </div></section>
-    </div>
-
-    <section class="sheet" id="specifications">
-      <h2>All her specifications</h2>
+    <section class="sheet" id="specifications" aria-labelledby="sheet-title">
+      <h2 class="shout" id="sheet-title">All her<br>specifications</h2>
       <table>
         <caption>Boeing 747-400, passenger version</caption>
         <tbody>
@@ -196,11 +134,11 @@
     </section>
   </main>
 
-  <footer>
-    <p class="credit">Designed and developed by Mohamed Emara.</p>
-    <p>Figures come from <a href="https://en.wikipedia.org/wiki/Boeing_747-400">Wikipedia</a> and <a href="http://www.airlines-inform.com/commercial-aircraft/boeing-747-400.html">Airlines Inform</a>, and vary with engines and cabin layout. The altitude and speed shown while you scroll illustrate a typical flight.</p>
-    <p>Film: <a href="https://commons.wikimedia.org/wiki/File:British_Airways_Boeing_747-436_G-CIVT_BA284_Early_morning_sun_on_RB211s_2013-03-20.ogv">Early morning sun on RB211s</a>, a 747-400 filmed by Reedy, shortened into a loop and shared under the same licence, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Sound: <a href="https://commons.wikimedia.org/wiki/File:Cargolux_747_taking_off_-_Paine_Field_USA_5-19-2012.ogv">a 747 taking off</a>, recorded by John Veit, CC0.</p>
-    <p>An independent fan project, not connected to Boeing. The drawing and its livery are original.</p>
+  <footer class="foot">
+    <p class="foot__credit">Designed and developed by Mohamed Emara.</p>
+    <p>Figures come from <a href="https://en.wikipedia.org/wiki/Boeing_747-400">Wikipedia</a> and <a href="http://www.airlines-inform.com/commercial-aircraft/boeing-747-400.html">Airlines Inform</a>, and vary with engines and cabin layout.</p>
+    <p>An independent fan project, not connected to Boeing. The 3D models and their livery are original. 3D by <a href="https://threejs.org">Three.js</a>.</p>
+    <p class="foot__wide">Film: <a href="https://commons.wikimedia.org/wiki/File:British_Airways_Boeing_747-436_G-CIVT_BA284_Early_morning_sun_on_RB211s_2013-03-20.ogv">Early morning sun on RB211s</a>, a 747-400 filmed by Reedy, shortened into a loop and shared under the same licence, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>. Sound: <a href="https://commons.wikimedia.org/wiki/File:Cargolux_747_taking_off_-_Paine_Field_USA_5-19-2012.ogv">a 747 taking off</a>, recorded by John Veit, CC0.</p>
   </footer>
 </body>
 </html>
