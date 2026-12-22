@@ -1,89 +1,98 @@
-// Starts the page: the chapters beside the finished aircraft, the film, the opening and the take-off sound.
-// Browsers allow sound only after a click, so the opening runs silently until the visitor clicks.
+// Starts the page: boards, flight path, cabin blinds, range map, sound and the pause button.
 
-import { initPour } from './pour.js';
+import { createFlaps } from './flaps.js';
+import { initRange } from './range.js';
+import { initSky } from './sky.js';
+import { Lenis } from './vendor/three.js';
 
 const byId = (id) => document.getElementById(id);
+const all = (selector) => [...document.querySelectorAll(selector)];
+let on = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const lenis = new Lenis({ autoRaf: true, lerp: .09, anchors: true });
 
-// Each chapter: button, title, text, three cards of [label, figure, unit], and how the aircraft turns.
-const CHAPTERS = [
-  ['Range', '910 km/h for 13,492 kilometres', 'Far enough to fly from London to Singapore without stopping, with 416 people on board.',
-    [['Range', '13,492', 'kilometres'], ['Speed', '0.855', 'Mach, 910 km/h'], ['Altitude', '13,750', 'metres at most']], { yaw: -.55, pitch: .16, wheels: 0 }],
-  ['Size', 'Longer than the first flight', 'The Wright brothers’ first powered flight covered about 37 metres. From nose to tail, this aircraft is nearly twice that.',
-    [['Length', '70.7', 'metres'], ['Wingspan', '64.4', 'metres'], ['Height', '19.4', 'metres']], { yaw: 0, pitch: .03, wheels: 1 }],
-  ['Weight', 'Nearly 397 tonnes on 18 wheels', 'Fully loaded, on a 30 °C day at sea level, she needs almost three kilometres of runway to leave the ground.',
-    [['Take-off weight', '396,893', 'kilograms'], ['Take-off run', '2,955', 'metres'], ['Landing', '2,175', 'metres']], { yaw: -.95, pitch: -.1, wheels: 1 }],
-  ['Hump', 'A shape made for freight', 'Boeing planned the 747 to carry cargo too. Moving the cockpit to an upper deck left the nose free for a loading door, and gave her the best-known outline in aviation.',
-    [['Decks', '2', 'cockpit upstairs'], ['Passengers', '416', 'in three classes'], ['Flight crew', '2', 'pilots']], { yaw: -.3, pitch: .42, wheels: 0 }],
-  ['History', '1,574 built, the last in 2023', 'The first 747 flew on 9 February 1969. The 747-400 followed on 29 April 1988 and became the version most airlines knew.',
-    [['First 747', '1969', '9 February'], ['747-400', '1988', '29 April'], ['Built', '694', 'of the -400']], { yaw: -2.5, pitch: .2, wheels: 0 }],
-];
+// --- boards: the title turns by itself when the page opens, the arrivals when they are reached ------
+const title = all('#board [data-flaps]').map(createFlaps);
+const arrivals = all('#arrivals td').map(createFlaps);
+document.fonts.ready.then(() => { if (on) title.forEach((row, i) => row.run(250 + i * 420)); });
+new IntersectionObserver(([entry], watcher) => {
+  if (!entry.isIntersecting) return;
+  watcher.disconnect();
+  if (on) arrivals.forEach((row, i) => row.run(i * 90));
+}, { threshold: .08 }).observe(byId('arrivals'));
 
-const cards = [...byId('cards').children];
-let pour = null;
-
-function open(index) {
-  const [, title, text, figures, pose] = CHAPTERS[index];
-  byId('chapter-title').textContent = title;
-  byId('chapter-text').textContent = text;
-  figures.forEach(([label, figure, unit], i) => {
-    const [a, b, c] = cards[i].children;
-    a.textContent = label; b.textContent = figure; c.textContent = unit;
-  });
-  [...byId('chapters').children].forEach((button, i) => { if (i === index) button.setAttribute('aria-current', 'true'); else button.removeAttribute('aria-current'); });
-  pour?.pose(pose);
+// --- flight path at the bottom: altitude against the way down the page --------------------------------
+const stops = all('.path a').map((link) => ({ link, section: document.querySelector(link.hash), at: Number(link.dataset.at) }));
+const track = byId('track');
+const flown = byId('flown');
+const marker = byId('marker');
+const length = track.getTotalLength();
+function path() {
+  const middle = scrollY + innerHeight * .5;
+  const tops = stops.map(({ section }) => section.offsetTop + Math.min(section.offsetHeight, innerHeight) * .5);
+  let i = 0;
+  while (i < tops.length - 2 && middle > tops[i + 1]) i++;
+  const t = Math.min(1, Math.max(0, (middle - tops[i]) / (tops[i + 1] - tops[i])));
+  const at = length * (stops[i].at + (stops[i + 1].at - stops[i].at) * t);
+  const [p, q] = [track.getPointAtLength(Math.max(0, at - 2)), track.getPointAtLength(Math.min(length, at + 2))];
+  const box = track.ownerSVGElement.getBoundingClientRect(); // the drawing is stretched, the marker is not
+  const [sx, sy] = [box.width / 1000, box.height / 100];
+  marker.style.transform = `translate(${((p.x + q.x) / 2) * sx}px, ${((p.y + q.y) / 2) * sy}px) rotate(${Math.atan2((q.y - p.y) * sy, (q.x - p.x) * sx)}rad)`;
+  flown.setAttribute('width', (p.x + q.x) / 2);
+  const current = Math.max(0, tops.findLastIndex((top) => middle >= top - innerHeight * .45));
+  stops.forEach(({ link }, n) => { if (n === current) link.setAttribute('aria-current', 'step'); else link.removeAttribute('aria-current'); });
 }
-CHAPTERS.forEach(([name], i) => {
-  const button = Object.assign(document.createElement('button'), { type: 'button', textContent: name });
-  button.addEventListener('click', () => open(i));
-  byId('chapters').append(button);
-});
-open(0);
+addEventListener('scroll', path, { passive: true });
+addEventListener('resize', path);
+path();
 
-await document.fonts.load('700 100px Jost').catch(() => {}); // her name is drawn with it
+// --- the flight ------------------------------------------------------------------------------------------
+await document.fonts.load('700 100px Hind').catch(() => {}); // her name is painted with it
+let sky = null;
 try {
-  pour = initPour(byId('stage'), cards);
+  const labels = all('[data-point]').map((box) => {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    byId('lines').append(line);
+    return { box, line, point: box.dataset.point.split(' ').map(Number), from: Number(box.dataset.from), to: Number(box.dataset.to) };
+  });
+  const [metres, kmh] = [byId('metres'), byId('kmh')];
+  sky = initSky({
+    canvas: byId('sky'), legs: ['runway', 'take-off', 'climb', 'cruise', 'landing'].map(byId), covers: [byId('cabin'), byId('range'), byId('arrivals')], labels,
+    onAir(now) {
+      metres.textContent = (Math.round(now.metres / 10) * 10).toLocaleString('en-US');
+      kmh.textContent = Math.round(now.kmh);
+    },
+  });
 } catch (error) {
   console.warn('3D is not available here, showing the page without it.', error);
-  byId('stage').remove();
-  cards.forEach((card) => card.style.setProperty('--open', 1));
+  byId('sky').remove();
 }
 
-// --- film, motion and sound -----------------------------------------------------
+// --- cabin -----------------------------------------------------------------------------------------------
+const classes = all('#classes button');
+for (const button of classes) button.addEventListener('click', () => {
+  const chosen = button.getAttribute('aria-pressed') !== 'true';
+  for (const other of classes) other.setAttribute('aria-pressed', other === button && chosen);
+  sky?.highlight(chosen ? button.value : undefined);
+});
+for (const blind of all('.window')) blind.addEventListener('click', () => blind.setAttribute('aria-pressed', blind.getAttribute('aria-pressed') !== 'true'));
+initRange({ map: byId('range-map'), buttons: byId('range-from'), answer: byId('range-answer') });
+
+// --- motion and sound ---------------------------------------------------------------------------------------
 const film = byId('film');
-const intro = byId('intro');
-const toggle = byId('motion-toggle');
 const roar = new Audio('media/takeoff.m4a');
-let on = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-function hear() {
-  if (on) roar.play().then(() => intro.classList.add('has-sound')).catch(() => { /* blocked until a click */ });
-}
+const toggle = byId('motion-toggle');
 function apply() {
-  if (on) film.play().catch(() => {});
-  else { film.pause(); roar.pause(); }
-  if (pour) { pour.stage.playing = on; pour.stage.lenis.options.smoothWheel = on; }
+  if (sky) sky.view.playing = on;
+  lenis.options.smoothWheel = on;
+  if (on) film.play().catch(() => {}); else { film.pause(); roar.pause(); }
   toggle.textContent = on ? 'Pause motion' : 'Resume motion';
 }
 toggle.addEventListener('click', () => { on = !on; apply(); });
-byId('hear').addEventListener('click', () => { on = true; apply(); roar.currentTime = 0; hear(); });
 apply();
 
-// The opening plays once per visit. Add ?intro to the address to see it again.
-const seen = (() => { try { return sessionStorage.getItem('intro'); } catch { return null; } })();
-if (on && (!seen || location.search.includes('intro'))) {
-  intro.addEventListener('pointerdown', (event) => { if (!event.target.closest('button')) hear(); });
-  intro.showModal();
-  try { sessionStorage.setItem('intro', 'seen'); } catch { /* private window */ }
-  hear();
-  setTimeout(() => intro.close(), 5000);
-}
-
-const links = [...document.querySelectorAll('.top__nav a')];
-const watcher = new IntersectionObserver((entries) => {
-  for (const { isIntersecting, target } of entries) if (isIntersecting) for (const link of links) {
-    if (link.hash === `#${target.id}`) link.setAttribute('aria-current', 'true');
-    else link.removeAttribute('aria-current');
-  }
-}, { rootMargin: '-50% 0px -50% 0px' });
-for (const section of document.querySelectorAll('main section')) watcher.observe(section);
+/** Browsers start sound only from a click, so the take-off is a button. */
+byId('go').addEventListener('click', () => {
+  roar.currentTime = 0;
+  roar.play().catch(() => { /* no sound here; she still takes off */ });
+  lenis.scrollTo('#take-off', { duration: 3.2, immediate: !on });
+});

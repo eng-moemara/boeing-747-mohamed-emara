@@ -1,0 +1,88 @@
+/* The legs of the flight. The aircraft stays in place; the signs pass her as you go. */
+
+.sky, .lines { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sky { z-index: 0; }
+.lines { z-index: 1; }
+.lines path { fill: none; stroke: var(--black); stroke-width: 2.5; }
+main { position: relative; z-index: 2; }
+
+.leg { position: relative; min-height: 190svh; padding: 0 var(--edge); }
+.leg--runway { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding-top: 6.2rem; padding-bottom: calc(var(--path) + 2.2rem); }
+
+/* Split-flap board */
+.board { padding: clamp(.8rem, 1.6vw, 1.6rem); background: var(--black); color: #fff; box-shadow: 0 30px 70px #00000059; }
+.board h1 { display: grid; gap: .1em; font-size: clamp(2.7rem, min(7.2vw, 12svh), 8rem); letter-spacing: 0; line-height: 1; }
+.flaps { display: flex; gap: .055em; }
+.flaps i {
+  position: relative;
+  flex: none;
+  width: .78em;
+  height: 1.12em;
+  padding-top: .13em;
+  text-align: center;
+  font-style: normal;
+  line-height: 1;
+  white-space: pre;
+  background: linear-gradient(#30353c, #262a30 49.5%, #0a0b0d 49.5% 51%, #1e2227 51%);
+  border-radius: .05em;
+}
+.flaps i::after { content: ""; position: absolute; inset: 49.5% 0 auto; height: max(1px, .02em); background: #000; }
+.flaps .is-turning { background: linear-gradient(#3b414a 25%, #17191d 49.5%, #000 49.5% 51%, #262a30 51%); }
+.flaps .is-odd { background: linear-gradient(#262a30, #2c3138 49.5%, #000 49.5% 51%, #0f1113 51% 74%, #2b3037); }
+.board dl { display: flex; justify-content: space-between; gap: 1.5rem; margin-top: 1.1rem; }
+.board dt { color: #aeb8c4; font-size: 1rem; line-height: 1.2; }
+.board dd { font-size: 1.25rem; font-weight: 600; line-height: 1.2; }
+.board .is-lit { color: var(--yellow); }
+
+/* Terminal signs */
+.sign { position: sticky; top: 7rem; width: min(100%, 26rem); background: var(--paper); box-shadow: 0 20px 50px #0000002e; }
+.sign h2 { display: flex; align-items: center; min-height: 1.9em; background: var(--black); color: #fff; font-size: clamp(1.9rem, 3vw, 2.7rem); }
+.sign h2 span { padding-top: .16em; }
+.sign h2 i { flex: none; align-self: stretch; display: grid; place-items: center; width: 1.9em; margin-right: .5em; background: var(--yellow); }
+.sign h2 svg { width: 1.25em; fill: var(--black); }
+.sign > p { padding: 1.1rem 1.3rem 1.2rem; }
+
+/* Runway distance markers */
+.markers { position: sticky; top: calc(100svh - var(--path) - 7.4rem); display: flex; justify-content: flex-end; gap: 1rem; margin-top: 62svh; }
+.markers li { padding: .7rem 1.2rem .4rem; background: var(--black); color: #fff; border: 3px solid #fff; line-height: 1.2; }
+.markers b { display: block; font-size: 2.5rem; line-height: 1; color: var(--yellow); }
+
+/* Callouts tied to a point on the aircraft */
+.label { position: fixed; z-index: 3; width: 14.5rem; padding: .8rem 1rem .65rem; background: var(--paper); border-left: .5rem solid var(--yellow); line-height: 1.35; opacity: 0; visibility: hidden; }
+.label b { display: block; font-size: 1.5rem; line-height: 1.1; }
+.label--hump { right: 12vw; top: 7rem; }
+.label--wheels { left: var(--edge); bottom: calc(var(--path) + 2rem); }
+.label--engine { right: var(--edge); top: 54svh; }
+.label--span { left: 38vw; bottom: calc(var(--path) + 2rem); }
+.label--fuel { left: 40vw; top: 7rem; }
+
+.classes { display: grid; border-top: 1px solid #cfd5dc; }
+.classes button { display: flex; align-items: center; gap: .8rem; min-height: 3.1rem; padding: .2rem 1.3rem 0; background: none; border: 0; border-bottom: 1px solid #cfd5dc; text-align: left; font-weight: 500; }
+.classes button::before { content: ""; width: 1.1rem; height: 1.1rem; margin-top: -.2rem; border-radius: 4px 4px 7px 7px; background: #1d4f9e; }
+.classes button:nth-child(1)::before { background: #ffc72c; box-shadow: inset 0 0 0 1px #0004; }
+.classes button:nth-child(2)::before { background: #7cc4f2; }
+.classes button:hover { background: #e9edf1; }
+.classes button[aria-pressed="true"] { background: var(--black); color: #fff; }
+
+@media (max-width: 860px) {
+  .leg--runway { padding-top: 6rem; }
+  .board { width: 100%; }
+  .board h1 { font-size: calc((100vw - 2 * var(--edge) - 1.6rem) / 7.5); }
+  .board dl { display: grid; grid-template-columns: auto auto; gap: .7rem 1rem; }
+  .sign { top: 5.2rem; width: 100%; }
+  .sign > p { padding: .8rem 1rem; font-size: 1.0625rem; line-height: 1.42; }
+  .classes { grid-template-columns: repeat(3, 1fr); }
+  .classes button { flex-direction: column; justify-content: center; gap: .2rem; padding: .7rem .2rem .3rem; border: 0; text-align: center; line-height: 1.15; }
+  .markers { justify-content: flex-start; top: calc(100svh - var(--path) - 6.6rem); }
+  .markers b { font-size: 1.9rem; }
+  .label { width: 45vw; padding: .5rem .6rem .35rem; font-size: 1rem; line-height: 1.25; border-left-width: .3rem; }
+  .label b { font-size: 1.2rem; }
+  .label--hump { right: var(--edge); top: auto; bottom: calc(var(--path) + 8.2rem); width: 58vw; }
+  .label--wheels, .label--fuel { display: none; }
+  .label--engine { top: auto; right: auto; left: var(--edge); bottom: calc(var(--path) + 1.2rem); }
+  .label--span { left: auto; right: var(--edge); bottom: calc(var(--path) + 1.2rem); width: 41vw; }
+}
+@media (max-height: 700px) and (min-width: 861px) {
+  .leg--runway { padding-top: 5rem; }
+  .board h1 { font-size: 9svh; }
+}

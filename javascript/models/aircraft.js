@@ -2,9 +2,10 @@
 // Windows, stripe and name are worked out in the shader from the position on the skin, so they stay sharp at any size.
 
 import {
-  BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, MeshPhysicalMaterial, Shape,
+  BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, Color, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group, InstancedMesh,
+  mergeGeometries, MeshPhysicalMaterial, Object3D, Plane, RoundedBoxGeometry, Shape, Vector3,
 } from '../vendor/three.js';
-import { clamp, ease, lathe, lerp, mesh, metal, plastic } from '../stage.js';
+import { clamp, ease, lathe, lerp, mesh, metal, plastic } from '../kit.js';
 
 const TALL = 194;
 const LONG = 707;
@@ -19,7 +20,7 @@ const line = (points) => (x) => {
 };
 const top = line([[0, 64], [3, 70], [10, 76], [40, 93], [54, 101], [72, 105.500], [190, 106], [235, 101], [282, 95], [576, 95], [688, 90]]);
 const bottom = line([[0, 64], [3, 58], [12, 51], [45, 41], [95, 33], [170, 29], [330, 28], [404, 31], [470, 41], [560, 60], [640, 75], [688, 84]]);
-const wide = (x) => 32.500 * Math.sqrt(1 - (1 - clamp(x / 108)) ** 2.300) * (1 - .93 * ease(x, 405, 705) ** 1.150);
+export const wide = (x) => 32.500 * Math.sqrt(1 - (1 - clamp(x / 108)) ** 2.300) * (1 - .93 * ease(x, 405, 705) ** 1.150);
 
 function grid(rows, cols, at) {
   const positions = [];
@@ -72,7 +73,7 @@ function namePlate(text) {
   const canvas = Object.assign(document.createElement('canvas'), { width: 2048, height: 160 });
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#fff';
-  ctx.font = '700 132px Jost, "Century Gothic", sans-serif';
+  ctx.font = '700 132px Hind, Frutiger, sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.letterSpacing = '14px';
@@ -135,6 +136,55 @@ function finPaint() {
   return material;
 }
 
+/** Floor and 416 seats: 23 first, 80 business, 313 economy. The layout is simplified; the numbers are right. */
+const CLASSES = { first: [23, 4, 14.5, '#ffc72c'], business: [80, 7, 11.6, '#7cc4f2'], economy: [313, 10, 7.35, '#1d4f9e'] };
+function createCabin() {
+  const cabin = new Group();
+  const floor = 53;
+  cabin.add(mesh(grid(60, 2, (s, t) => { const x = 8 + s * 560; return [x, floor, (1 - t * 2) * wide(x) * .97]; }), plastic('#e8edf2', .8)));
+  const seat = mergeGeometries([new RoundedBoxGeometry(4.6, 3, 4.2, 2, .7).translate(0, 2.2, 0), new RoundedBoxGeometry(1.5, 8, 4.2, 2, .7).translate(2.6, 5, 0)]);
+  const seats = new InstancedMesh(seat, plastic('#ffffff', .55), 416);
+  const spot = new Object3D();
+  const owner = [];
+  let x = 28;
+  for (const [name, [count, abreast, pitch]] of Object.entries(CLASSES)) {
+    let left = count;
+    while (left > 0) {
+      const room = wide(x) * .93 * 2;
+      const size = name === 'economy' ? 4.75 : name === 'business' ? 6.5 : 7.6;
+      const aisles = 10;
+      const n = Math.min(left, abreast, Math.max(1, Math.floor((room - aisles) / size)));
+      const groups = n >= 10 ? [3, 4, 3] : n >= 7 ? [2, n - 4, 2] : n >= 4 ? [1, n - 2, 1] : [n];
+      let z = -(n * size + (groups.length - 1) * aisles / 2) / 2 + size / 2;
+      for (const group of groups) {
+        for (let i = 0; i < group; i++) {
+          spot.position.set(x, floor, z);
+          spot.scale.setScalar(name === 'economy' ? 1 : name === 'business' ? 1.28 : 1.6);
+          spot.updateMatrix();
+          seats.setMatrixAt(owner.length, spot.matrix);
+          owner.push(name);
+          z += size;
+        }
+        z += aisles / 2;
+      }
+      left -= n;
+      x += pitch;
+    }
+    x += 5;
+  }
+  const colour = new Color();
+  /** Colour one class and fade the others; no name colours all three. */
+  cabin.highlight = (name) => {
+    owner.forEach((cls, i) => seats.setColorAt(i, colour.set(!name || name === cls ? CLASSES[cls][3] : '#c3ccd6')));
+    seats.instanceColor.needsUpdate = true;
+  };
+  cabin.highlight();
+  seats.castShadow = seats.receiveShadow = true;
+  seats.frustumCulled = false;
+  cabin.add(seats);
+  return cabin;
+}
+
 /** The finished aircraft, nose towards +x. wheels(0..1) lowers the landing gear, spin(angle) turns the fans. */
 export function createAircraft(name) {
   const plane = new Group();
@@ -144,7 +194,8 @@ export function createAircraft(name) {
   const chrome = metal('#f1f3f5', .1, { side: DoubleSide });
   const navy = plastic('#123a78', .25, { side: DoubleSide });
 
-  body.add(mesh(fuselage(), skin(name)));
+  const hull = mesh(fuselage(), skin(name));
+  body.add(hull);
   const fairing = mesh(grid(40, 32, (s, t) => { // the bulge where the wing meets the belly
     const x = 160 + s * 270;
     const r = Math.sin(Math.PI * s) ** .55;
@@ -219,5 +270,23 @@ export function createAircraft(name) {
   plane.wheels = (t) => { gear.visible = t > .02; gear.position.y = (1 - t) * 26; gear.scale.setScalar(Math.max(.01, t)); gear.position.x = (1 - t) * 300; };
   plane.spin = (angle) => { for (const fan of fans) fan.rotation.y = angle; };
   plane.wheels(0);
+
+  // The roof can be drawn back from the nose to the back of the cabin: everything above `line` and ahead of `edge` is hidden.
+  const line = new Plane();
+  const edge = new Plane();
+  hull.material.clippingPlanes = [line, edge];
+  hull.material.clipIntersection = true;
+  const cabin = createCabin();
+  body.add(cabin);
+  plane.roof = (t) => {
+    cabin.visible = t > .001;
+    plane.updateMatrixWorld();
+    line.set(new Vector3(0, -1, 0), 75 * k - .5).applyMatrix4(plane.matrixWorld);
+    edge.set(new Vector3(-1, 0, 0), lerp(1.95, (LONG / 2 - 505) * k, t)).applyMatrix4(plane.matrixWorld);
+  };
+  plane.highlight = cabin.highlight;
+  /** A point on the aircraft, given in tenths of a metre from the nose, the ground and the middle. */
+  plane.point = (x, y, z, out) => out.set((LONG / 2 - x) * k, y * k - .5, -z * k).applyMatrix4(plane.matrixWorld);
+  plane.roof(0);
   return plane;
 }
